@@ -1,0 +1,5 @@
+{
+  "name": "HQE SAS",
+  "description": "Aplicación general para empresa con áreas de HSEQ (Control preoperacional, EPPs) y Administrativo (Ingresos/Salidas, Requisiciones, Tareas).",
+  "requestFramePermissions": []
+}
