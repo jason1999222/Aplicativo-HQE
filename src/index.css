@@ -7,6 +7,38 @@
 
 body {
   font-family: var(--font-sans);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Desactivar selección y cursor de texto globalmente */
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+/* Reactivar selección y cursor solo donde es necesario */
+input, 
+textarea, 
+select, 
+[contenteditable="true"] {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  cursor: text !important;
+}
+
+/* Forzar cursor de mano en elementos interactivos */
+a, 
+button, 
+[role="button"],
+label,
+select {
+  cursor: pointer !important;
+}
+
+/* Permitir que el texto de párrafos y títulos sea legible pero sin cursor de texto */
+p, h1, h2, h3, h4, h5, h6, span, td, th {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 @media print {

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useAuth } from '../../contexts/AuthContext';
 import { Plus, Search, Filter, AlertTriangle, CheckCircle2, ClipboardSignature, Download, Package, Users, FileText, Trash2, ShieldAlert, FileBadge, X, Printer, BarChart2 } from 'lucide-react';
 import SignatureCanvas from 'react-signature-canvas';
 import { cn } from '../../lib/utils';
@@ -40,6 +41,8 @@ interface DeliveryRecord {
     nextReplacementDate?: string; // Fecha calculada para renovación
   }[];
   signatureUrl: string;
+  delivererName: string;
+  delivererSignatureUrl: string;
   requiresActa: boolean;
   actaNumber?: string;
   totalCost?: number;
@@ -216,6 +219,7 @@ const initialIncomings: IncomingRecord[] = [
 ];
 
 export default function EPP() {
+  const { profile } = useAuth();
   const [employees, setEmployees] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<'inventario' | 'entregas' | 'reportes'>('inventario');
   const [inventory, setInventory] = useState<EPPItem[]>(initialInventory);
@@ -260,6 +264,8 @@ export default function EPP() {
   const [selectedIncoming, setSelectedIncoming] = useState<IncomingRecord | null>(null);
   const [movementsStartDate, setMovementsStartDate] = useState('');
   const [movementsEndDate, setMovementsEndDate] = useState('');
+  const [deliveryStartDate, setDeliveryStartDate] = useState('');
+  const [deliveryEndDate, setDeliveryEndDate] = useState('');
 
   // Entregas State
   const [selectedEmployee, setSelectedEmployee] = useState('');
@@ -603,6 +609,8 @@ export default function EPP() {
           };
         }),
         signatureUrl,
+        delivererName: profile?.name || 'Sistema',
+        delivererSignatureUrl: profile?.signatureUrl || '',
         requiresActa,
         actaNumber,
         totalCost: totalDeliveryCost
@@ -688,6 +696,36 @@ export default function EPP() {
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Movimientos EPP');
     
     XLSX.writeFile(workbook, `Reporte_Movimientos_EPP_${new Date().toISOString().split('T')[0]}.xlsx`);
+  };
+
+  const handleExportDeliveries = () => {
+    const filtered = deliveries.filter(d => 
+      (!deliveryStartDate || d.date >= deliveryStartDate) && 
+      (!deliveryEndDate || d.date <= deliveryEndDate)
+    );
+
+    if (filtered.length === 0) {
+      alert('No hay entregas en el rango de fechas seleccionado.');
+      return;
+    }
+
+    const data = filtered.flatMap(d => d.items.map(item => ({
+      'ID Entrega': d.id,
+      'Fecha': d.date,
+      'Empleado': d.employee,
+      'Elemento': item.name,
+      'Talla': item.size || 'N/A',
+      'Cantidad': item.quantity,
+      'Tipo': item.type === 'dotacion' ? 'Dotación' : 'Consumible',
+      'Costo Unitario': item.unitCost,
+      'Costo Total': item.totalCost,
+      'Entregado Por': d.delivererName
+    })));
+
+    const worksheet = XLSX.utils.json_to_sheet(data);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Entregas Mensuales');
+    XLSX.writeFile(workbook, `Reporte_Mensual_Entregas_${new Date().toISOString().split('T')[0]}.xlsx`);
   };
 
   const hasDotacionItems = deliveryItems.some(d => d.item.type === 'dotacion');
@@ -1127,10 +1165,33 @@ export default function EPP() {
             <>
               <div className="p-4 border-b border-zinc-200 flex flex-col sm:flex-row justify-between items-center gap-4 bg-white">
                 <h2 className="text-lg font-semibold text-zinc-900">Entregas Registradas</h2>
-                <button className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-700 h-10 px-4 py-2 w-full sm:w-auto">
-                  <Download className="w-4 h-4 mr-2" />
-                  Exportar Reporte Mensual
-                </button>
+                <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                  <div className="flex items-center gap-2">
+                    <label className="text-sm text-zinc-600">Desde:</label>
+                    <input 
+                      type="date" 
+                      className="h-9 rounded-md border border-zinc-300 px-3 py-1 text-sm focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+                      value={deliveryStartDate}
+                      onChange={(e) => setDeliveryStartDate(e.target.value)}
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <label className="text-sm text-zinc-600">Hasta:</label>
+                    <input 
+                      type="date" 
+                      className="h-9 rounded-md border border-zinc-300 px-3 py-1 text-sm focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+                      value={deliveryEndDate}
+                      onChange={(e) => setDeliveryEndDate(e.target.value)}
+                    />
+                  </div>
+                  <button 
+                    onClick={handleExportDeliveries}
+                    className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-700 h-9 px-4 py-2 w-full sm:w-auto"
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    Exportar Reporte Mensual
+                  </button>
+                </div>
               </div>
 
               {deliveries.length === 0 ? (
@@ -1148,7 +1209,8 @@ export default function EPP() {
                         <th className="px-6 py-3 font-medium">Empleado</th>
                         <th className="px-6 py-3 font-medium">Elementos Entregados</th>
                         <th className="px-6 py-3 font-medium text-right">Costo Total</th>
-                        <th className="px-6 py-3 font-medium text-center">Firma</th>
+                        <th className="px-6 py-3 font-medium text-center">Responsable</th>
+                        <th className="px-6 py-3 font-medium text-center">Firma Recibe</th>
                         <th className="px-6 py-3 font-medium text-center">Documento</th>
                       </tr>
                     </thead>
@@ -1172,6 +1234,9 @@ export default function EPP() {
                           </td>
                           <td className="px-6 py-4 text-right font-medium text-zinc-900">
                             ${(record.totalCost || 0).toLocaleString()}
+                          </td>
+                          <td className="px-6 py-4 text-center text-xs text-zinc-600">
+                            {record.delivererName}
                           </td>
                           <td className="px-6 py-4 text-center">
                             <img src={record.signatureUrl} alt="Firma" className="h-8 mx-auto object-contain bg-white border border-zinc-200 rounded px-1" />
@@ -1611,21 +1676,29 @@ export default function EPP() {
                 </tbody>
               </table>
 
-              {/* Signatures */}
-              <div className="pt-12 grid grid-cols-2 gap-8">
-                <div className="space-y-2 text-center">
-                  <div className="h-24 flex items-end justify-center border-b border-zinc-400 pb-2">
-                    <img src={selectedActa.signatureUrl} alt="Firma Empleado" className="max-h-20 object-contain" />
+              {/* Signatures Dual */}
+              <div className="pt-12 grid grid-cols-2 gap-12">
+                <div className="space-y-4 text-center">
+                  <div className="h-32 flex items-end justify-center border-b border-zinc-400 pb-2">
+                    <img src={selectedActa.signatureUrl} alt="Firma Empleado" className="max-h-24 object-contain" />
                   </div>
-                  <p className="font-semibold text-sm">Firma del Empleado</p>
-                  <p className="text-xs text-zinc-500">{selectedActa.employee}</p>
+                  <div className="space-y-1">
+                    <p className="font-bold text-sm tracking-tight">{selectedActa.employee}</p>
+                    <p className="text-[10px] text-zinc-500 uppercase font-black tracking-widest">Recibe (Colaborador)</p>
+                  </div>
                 </div>
-                <div className="space-y-2 text-center">
-                  <div className="h-24 flex items-end justify-center border-b border-zinc-400 pb-2">
-                    {/* Espacio para firma del responsable */}
+                <div className="space-y-4 text-center">
+                  <div className="h-32 flex items-end justify-center border-b border-zinc-400 pb-2">
+                    {selectedActa.delivererSignatureUrl ? (
+                      <img src={selectedActa.delivererSignatureUrl} alt="Firma Responsable" className="max-h-24 object-contain" />
+                    ) : (
+                      <div className="text-zinc-300 italic text-xs mb-4">Firma no registrada</div>
+                    )}
                   </div>
-                  <p className="font-semibold text-sm">Responsable de Entrega (HSEQ)</p>
-                  <p className="text-xs text-zinc-500">HQE SAS</p>
+                  <div className="space-y-1">
+                    <p className="font-bold text-sm tracking-tight">{selectedActa.delivererName}</p>
+                    <p className="text-[10px] text-zinc-500 uppercase font-black tracking-widest">Entrega (Responsable HSEQ)</p>
+                  </div>
                 </div>
               </div>
             </div>

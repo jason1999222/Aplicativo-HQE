@@ -8,15 +8,21 @@ import {
   Menu,
   LayoutDashboard,
   Settings,
-  UserCircle
+  UserCircle,
+  ShieldCheck,
+  Copyright
 } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '../lib/utils';
 import { Logo } from './Logo';
+import { LegalModal } from './LegalModal';
+import { useDesktopNotifications } from '../hooks/useDesktopNotifications';
 
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [legalModalOpen, setLegalModalOpen] = useState(false);
   const location = useLocation();
+  useDesktopNotifications();
 
   const navigation = [
     { name: 'Menú Principal', href: '/', icon: LayoutDashboard },
@@ -117,6 +123,26 @@ export default function Layout() {
               </div>
             ))}
           </nav>
+
+          {/* Credits and Legal Footer */}
+          <div className="p-4 border-t border-zinc-100 bg-zinc-50/30">
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2 text-[10px] text-zinc-400 font-medium uppercase tracking-widest">
+                <Copyright className="w-3 h-3" /> © 2026 HQE SAS
+              </div>
+              <div className="text-xs text-zinc-500">
+                Creado por <span className="font-bold text-zinc-700">Jason Muñoz</span>
+              </div>
+              <div className="mt-2 flex items-center gap-4">
+                <button
+                  onClick={() => setLegalModalOpen(true)}
+                  className="text-[10px] font-bold text-indigo-600 hover:text-indigo-700 transition-colors flex items-center gap-1 uppercase tracking-tighter"
+                >
+                  <ShieldCheck className="w-3 h-3" /> Políticas y Privacidad
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -136,6 +162,12 @@ export default function Layout() {
           onClick={() => setSidebarOpen(false)}
         />
       )}
+
+      {/* Legal Modal */}
+      <LegalModal 
+        isOpen={legalModalOpen} 
+        onClose={() => setLegalModalOpen(false)} 
+      />
     </div>
   );
 }

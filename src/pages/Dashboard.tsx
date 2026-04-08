@@ -1,12 +1,29 @@
-import { ShieldAlert, HardHat, Users, FileText, CheckSquare, Database, ArrowRight, UserCircle, Bell, Calendar, IdCard, AlertTriangle, Clock, Package, CheckCircle2, ChevronDown, ChevronUp, X } from 'lucide-react';
+import { ShieldAlert, HardHat, Users, FileText, CheckSquare, ArrowRight, UserCircle, Bell, Calendar, IdCard, AlertTriangle, Clock, Package, CheckCircle2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import { seedDatabase } from '../lib/seed';
-import { Logo } from '../components/Logo';
-import { Colaborador } from './admin/Colaboradores';
+import { useAuth } from '../contexts/AuthContext';
+import { Colaborador } from '../hooks/useColaboradores';
 
+const carouselImages = [
+  {
+    url: 'https://images.unsplash.com/photo-1516383274235-5f42d6c6426d?q=80&w=2070&auto=format&fit=crop',
+    label: 'Refinería y Operaciones de Crudo'
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1543059231-18e470876612?q=80&w=2070&auto=format&fit=crop',
+    label: 'Infraestructura de Hidrocarburos'
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1621619856624-42fd193a0661?q=80&w=2058&auto=format&fit=crop',
+    label: 'Control y Desempeño Operativo'
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2070&auto=format&fit=crop',
+    label: 'Gestión de Datos e Indicadores'
+  },
+];
 const modules = [
   {
     title: 'Control Preoperacional',
@@ -78,6 +95,16 @@ export default function Dashboard() {
   const [isSeeding, setIsSeeding] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [carouselIndex, setCarouselIndex] = useState(0);
+  const { profile } = useAuth();
+
+  // Auto-advance carousel every 5 seconds
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCarouselIndex(i => (i + 1) % carouselImages.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
 
   const toggleCategory = (category: string) => {
     setActiveCategory(prev => prev === category ? null : category);
@@ -359,38 +386,46 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-10 pb-10">
-      {/* Hero Section */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-900 px-6 py-16 shadow-2xl sm:px-16 sm:py-24">
-        {/* Background image of oil rig / hydrocarbons */}
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1621504450181-5d356f61d307?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-20 mix-blend-overlay"></div>
-        <div className="absolute inset-0 bg-gradient-to-t from-zinc-900 via-zinc-900/40 to-transparent"></div>
-        
-        <div className="relative z-10 flex flex-col items-center text-center">
-          <div className="mb-6 rounded-2xl bg-white/5 p-6 backdrop-blur-md border border-white/10 shadow-2xl">
-            <Logo className="h-32 w-auto drop-shadow-2xl" showText={false} />
+      {/* Hero Section — Compact with Carousel */}
+      <div className="relative overflow-hidden rounded-2xl shadow-xl" style={{ height: '220px' }}>
+        {/* Carousel background images */}
+        {carouselImages.map((img, i) => (
+          <div
+            key={img.url}
+            className="absolute inset-0 transition-opacity duration-1000"
+            style={{ opacity: i === carouselIndex ? 1 : 0 }}
+          >
+            <img src={img.url} alt={img.label} className="w-full h-full object-cover" />
           </div>
-          
-          <div className="mb-6 inline-flex items-center rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 text-sm font-medium text-orange-300 backdrop-blur-sm">
-            <span className="flex h-2 w-2 rounded-full bg-orange-500 mr-2 animate-pulse"></span>
-            Especialistas en el Sector Hidrocarburos
+        ))}
+        {/* Dark overlay */}
+        <div className="absolute inset-0 bg-linear-to-r from-slate-900/90 via-slate-900/70 to-slate-900/40" />
+
+        {/* Content */}
+        <div className="relative z-10 h-full flex flex-col justify-center px-8">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-500/20 border border-orange-400/30 text-orange-300 text-xs font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse" />
+              Sector Hidrocarburos
+            </span>
           </div>
-          
-          <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-6xl lg:text-7xl">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
             Menú Principal
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-zinc-300 sm:text-xl">
-            Sistema integral de gestión empresarial para la industria del petróleo y gas. Selecciona un módulo para administrar los procesos operativos, HSEQ y administrativos de HQE SAS.
+          <p className="text-slate-300 text-sm mt-1 max-w-xl">
+            Bienvenido{profile?.name ? `, ${profile.name.split(' ')[0]}` : ''}. Selecciona un módulo para gestionar operaciones HSEQ y administrativas.
           </p>
-          
-          <div className="mt-10 flex items-center justify-center gap-x-6">
-            <button 
-              onClick={handleSeed}
-              disabled={isSeeding}
-              className="group relative inline-flex items-center justify-center gap-2 rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-zinc-900 shadow-sm transition-all hover:bg-zinc-100 hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70 disabled:hover:scale-100"
-            >
-              <Database className={`h-5 w-5 ${isSeeding ? 'animate-spin' : 'group-hover:text-indigo-600 transition-colors'}`} />
-              {isSeeding ? 'Insertando Datos...' : 'Cargar Datos de Prueba'}
-            </button>
+          {/* Carousel dots */}
+          <div className="flex gap-1.5 mt-3">
+            {carouselImages.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setCarouselIndex(i)}
+                className={`h-1.5 rounded-full transition-all ${
+                  i === carouselIndex ? 'w-6 bg-white' : 'w-1.5 bg-white/40'
+                }`}
+              />
+            ))}
           </div>
         </div>
       </div>
@@ -473,30 +508,30 @@ export default function Dashboard() {
         )}
       </div>
 
-      {/* Modules Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* Modules Grid — Compact */}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         {modules.map((module) => (
           <Link
             key={module.title}
             to={module.href}
-            className="group relative overflow-hidden rounded-2xl bg-white p-8 shadow-sm ring-1 ring-zinc-200 transition-all hover:shadow-xl hover:-translate-y-1"
+            className="group relative overflow-hidden rounded-xl bg-white p-5 shadow-sm ring-1 ring-zinc-200 transition-all hover:shadow-lg hover:-translate-y-0.5"
           >
-            <div className={`absolute right-0 top-0 -mr-8 -mt-8 h-32 w-32 rounded-full opacity-10 transition-transform duration-500 group-hover:scale-[2.5] ${module.color.split(' ')[0]}`}></div>
+            <div className={`absolute right-0 top-0 -mr-6 -mt-6 h-20 w-20 rounded-full opacity-10 transition-transform duration-500 group-hover:scale-[2.5] ${module.color.split(' ')[0]}`} />
             
-            <div className={`relative inline-flex rounded-xl p-4 ${module.color} ring-1 ${module.borderColor} mb-6 shadow-sm transition-colors duration-300 ${module.hoverColor}`}>
-              <module.icon className="h-8 w-8" />
+            <div className={`relative inline-flex rounded-lg p-3 ${module.color} ring-1 ${module.borderColor} mb-3 shadow-sm transition-colors duration-300 ${module.hoverColor}`}>
+              <module.icon className="h-5 w-5" />
             </div>
             
-            <h3 className="relative text-xl font-bold text-zinc-900 group-hover:text-indigo-600 transition-colors">
+            <h3 className="relative text-sm font-bold text-zinc-900 group-hover:text-indigo-600 transition-colors leading-tight">
               {module.title}
             </h3>
             
-            <p className="relative mt-3 text-base text-zinc-500 leading-relaxed">
+            <p className="relative mt-1 text-xs text-zinc-500 leading-relaxed">
               {module.description}
             </p>
             
-            <div className="relative mt-6 flex items-center text-sm font-medium text-indigo-600 opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-2">
-              Acceder al módulo <ArrowRight className="ml-1 h-4 w-4" />
+            <div className="relative mt-3 flex items-center text-xs font-medium text-indigo-600 opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-1">
+              Acceder <ArrowRight className="ml-1 h-3 w-3" />
             </div>
           </Link>
         ))}
