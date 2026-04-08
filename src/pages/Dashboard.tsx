@@ -8,19 +8,19 @@ import { Colaborador } from '../hooks/useColaboradores';
 
 const carouselImages = [
   {
-    url: 'https://images.unsplash.com/photo-1516383274235-5f42d6c6426d?q=80&w=2070&auto=format&fit=crop',
+    url: '/assets/images/carousel-refinery.jpg',
     label: 'Refinería y Operaciones de Crudo'
   },
   {
-    url: 'https://images.unsplash.com/photo-1543059231-18e470876612?q=80&w=2070&auto=format&fit=crop',
+    url: '/assets/images/carousel-infrastructure.jpg',
     label: 'Infraestructura de Hidrocarburos'
   },
   {
-    url: 'https://images.unsplash.com/photo-1621619856624-42fd193a0661?q=80&w=2058&auto=format&fit=crop',
+    url: '/assets/images/carousel-control.jpg',
     label: 'Control y Desempeño Operativo'
   },
   {
-    url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2070&auto=format&fit=crop',
+    url: '/assets/images/carousel-data.jpg',
     label: 'Gestión de Datos e Indicadores'
   },
 ];

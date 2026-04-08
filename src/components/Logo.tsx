@@ -1,5 +1,5 @@
 export function Logo({ className, showText = true }: { className?: string, showText?: boolean }) {
-  const imgSrc = "https://media.licdn.com/dms/image/v2/C560BAQGOC45Mzy4hLQ/company-logo_200_200/company-logo_200_200/0/1631390465130?e=2147483647&v=beta&t=1IlYNMNNGraDobgXdES-LnVpYfYjL44nnE9Y7P0EUtc";
+  const imgSrc = "/assets/images/logo.png";
 
   if (!showText) {
     return (
