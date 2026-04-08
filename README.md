@@ -1,20 +1,43 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Aplicativo HQE SAS - Sistema de Gestión de Hidrocarburos
 
-# Run and deploy your AI Studio app
+Plataforma integral diseñada para la optimización de procesos operativos, gestión de talento humano y supervisión de normativas HSEQ en el sector de petróleo e infraestructura industrial.
 
-This contains everything you need to run your app locally.
+## 🚀 Características Principales
 
-View your app in AI Studio: https://ai.studio/apps/4f692029-243b-4d1f-a4a9-f772a4192add
+*   **Dashboard Industrial Dinámico:** Interfaz de alto impacto con carrusel automatizado de imágenes del sector hidrocarburos y acceso simplificado a módulos clave.
+*   **Firma Digital Integrada:** Sistema de captura y almacenamiento de firmas digitales optimizado en Base64, eliminando costos de almacenamiento externo y garantizando disponibilidad inmediata.
+*   **Gestión de Colaboradores:** Panel administrativo para el control detallado de personal, incluyendo perfiles técnicos, fotos y estados de aprobación.
+*   **Notificaciones de Escritorio:** Sistema de alertas nativas para administradores, asegurando una respuesta rápida ante nuevos registros o cambios de estado.
+*   **Seguridad y Acceso:** Flujo de autenticación profesional con control de permisos y pantalla de aprobación administrativa.
 
-## Run Locally
+## 🛠️ Stack Tecnológico
 
-**Prerequisites:**  Node.js
+*   **Frontend:** [React](https://react.dev/) + [Vite](https://vitejs.dev/) + [TypeScript](https://www.typescriptlang.org/)
+*   **Backend & Base de Datos:** [Firebase](https://firebase.google.com/) (Firestore, Auth, Hosting)
+*   **Diseño UI/UX:** CSS Nativo con enfoque en estética premium e industrial.
+*   **Iconografía:** [Lucide React](https://lucide.dev/)
 
+## ⚙️ Instalación y Uso
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+1. **Instalar dependencias:**
+   ```bash
+   npm install
+   ```
+
+2. **Ejecutar en modo desarrollo:**
+   ```bash
+   npm run dev
+   ```
+
+3. **Construir para producción:**
+   ```bash
+   npm run build
+   ```
+
+4. **Desplegar a Firebase:**
+   ```bash
+   firebase deploy
+   ```
+
+---
+Desarrollado para maximizar la eficiencia en la gestión energética y operativa de **HQE SAS**.
